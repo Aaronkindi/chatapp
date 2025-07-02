@@ -2,14 +2,16 @@ import { useState } from "react";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { Login } from "./components/LoginSignup/Login";
 import { Signup } from "./components/LoginSignup/Signup";
+import { ChatHome } from "./components/Dashboard/ChatHome";
 import "./App.css";
 
 function App() {
   return (
     <BrowserRouter>
       <Routes>
-        <Route path="/" element={<Login />} />
+        <Route path="/login" element={<Login />} />
         <Route path="/signup" element={<Signup />} />
+        <Route path="/chat" element={<ChatHome />} />
       </Routes>
     </BrowserRouter>
   );

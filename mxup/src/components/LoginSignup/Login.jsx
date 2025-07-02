@@ -1,9 +1,48 @@
 import React from "react";
-import { Link } from "react-router-dom";
+import { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import bgImage from "../assets/bgImg.jpg";
 import logImg from "../assets/logImg.jpg";
+import axios from "axios";
 
 export const Login = () => {
+  const navigate = useNavigate();
+  const [formData, setFormData] = useState({
+    email: "",
+    password: "",
+  });
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+    setFormData({ ...formData, [name]: value });
+  };
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    console.log("Sending formData:", formData);
+    try {
+      const response = await axios.post(
+        "http://localhost:5000/api/auth/login",
+        formData
+      );
+
+      console.log("token received:", response.data.token);
+
+      if (response.data.message === "login successful") {
+        localStorage.setItem("token", response.data.token);
+        alert("Login successful");
+        navigate("/chat"); // Redirect to home page after successful login
+      } else {
+        alert(response.data.message);
+      }
+    } catch (error) {
+      console.error("Login error:", error);
+      if (error.response) {
+        alert(error.response.data.message); // show backend message
+      } else {
+        alert("Login failed. Please try again.");
+      }
+    }
+  };
+
   return (
     <div className="relative h-screen">
       <div
@@ -21,13 +60,19 @@ export const Login = () => {
               Sign in to access your account and connect with the world.
             </p>
 
-            <form className="space-y-4">
+            <form className="space-y-4" onSubmit={handleSubmit}>
               <input
+                value={formData.email}
+                onChange={handleChange}
+                name="email"
                 type="email"
                 placeholder="Email"
                 className="w-full py-3 px-2 rounded-3xl bg-transparent border border-white/70 text-white placeholder:text-white/50 focus:outline-none focus:border-blue/70 transition duration-300"
               />
               <input
+                value={formData.password}
+                onChange={handleChange}
+                name="password"
                 type="password"
                 placeholder="Password"
                 className="w-full py-3 px-2 rounded-3xl bg-transparent border border-white/70 text-white placeholder:text-white/50 focus:outline-none focus:border-blue/70 transition duration-300"

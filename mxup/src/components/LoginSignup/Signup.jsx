@@ -1,9 +1,39 @@
 import React from "react";
-import { Link } from "react-router-dom";
+import { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import bgImage from "../assets/bgImg.jpg";
 import logImg from "../assets/logImg.jpg";
+import axios from "axios";
 
 export const Signup = () => {
+  const navigate = useNavigate();
+  const [formData, setformData] = useState({
+    name: "",
+    email: "",
+    password: "",
+    confirmPassword: "",
+  });
+
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+    setformData({ ...formData, [name]: value });
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+
+    if (formData.password != formData.confirmPassword) {
+      return alert("password do not match");
+    }
+
+    try {
+      await axios.post("http://localhost:5000/api/auth/signup", formData);
+      alert("You have been registered");
+      navigate("/login"); //redirect to login page
+    } catch (error) {
+      console.error("signup error", error);
+    }
+  };
   return (
     <div className="relative h-screen">
       <div
@@ -21,23 +51,31 @@ export const Signup = () => {
               Sign up to mxup and connect with the world.
             </p>
 
-            <form className="space-y-4">
+            <form className="space-y-4" onSubmit={handleSubmit}>
               <input
+                onChange={handleChange}
+                name="name"
                 type="text"
                 placeholder="name"
                 className="w-full py-3 px-2 rounded-3xl bg-transparent border border-white/70 text-white placeholder:text-white/50 focus:outline-none focus:border-blue/70 transition duration-300"
               />
               <input
+                onChange={handleChange}
+                name="email"
                 type="email"
                 placeholder="Email"
                 className="w-full py-3 px-2 rounded-3xl bg-transparent border border-white/70 text-white placeholder:text-white/50 focus:outline-none focus:border-blue/70 transition duration-300"
               />
               <input
+                onChange={handleChange}
+                name="password"
                 type="password"
                 placeholder="Password"
                 className="w-full py-3 px-2 rounded-3xl bg-transparent border border-white/70 text-white placeholder:text-white/50 focus:outline-none focus:border-blue/70 transition duration-300"
               />
               <input
+                onChange={handleChange}
+                name="confirmPassword"
                 type="password"
                 placeholder="confirm password"
                 className="w-full py-3 px-2 rounded-3xl bg-transparent border border-white/70 text-white placeholder:text-white/50 focus:outline-none focus:border-blue/70 transition duration-300"
@@ -48,7 +86,7 @@ export const Signup = () => {
             </form>
             <p className="text-sm text-white font-light text-center mt-6">
               have an account already?{" "}
-              <Link to="/" className="text-purple-500 hover:underline">
+              <Link to="/login" className="text-purple-500 hover:underline">
                 Sign in
               </Link>
             </p>
