@@ -1,28 +1,36 @@
 const express = require("express");
+const http = require("http");
+const { Server } = require("socket.io");
 const cors = require("cors");
 const connectDB = require("./config/db");
 const requireAuth = require("./middleware/authMiddleware");
-const authController = require("./controllers/authControllers");
-
-// Route imports
 const authRoutes = require("./routes/authRoutes");
 const protectedRoutes = require("./routes/protectedRoutes");
 const chatRoutes = require("./routes/chatRoutes");
+const jwt = require("jsonwebtoken");
+const User = require("./models/User"); // adjust path as needed
 
 const app = express();
+const server = http.createServer(app);
+const io = new Server(server, {
+  cors: {
+    origin: "*", // set to frontend URL in production
+    methods: ["GET", "POST"],
+  },
+});
 
-//connect to database
+// Connect to database
 connectDB();
 
 // Middleware
 app.use(cors());
 app.use(express.json());
 
-// Define routes
+// Routes
 app.use("/api/auth", authRoutes);
 app.use("/api/protected", requireAuth, protectedRoutes);
 app.use("/api/chat", requireAuth, chatRoutes);
 
-// Start Server
+// Start server
 const PORT = process.env.PORT || 5000;
-app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
+server.listen(PORT, () => console.log(`Server running on port ${PORT}`));
