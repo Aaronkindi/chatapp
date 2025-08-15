@@ -13,6 +13,7 @@ import { useState } from "react";
 import axios from "axios";
 import { useEffect } from "react";
 import { useNavigate } from "react-router-dom";
+import { io } from "socket.io-client";
 
 const SidebarIcon = ({ icon, label, onClick }) => (
   <div className="relative group">
